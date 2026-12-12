@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinelx"
+version = "0.1.0"
+description = "AI-powered endpoint protection and REA security engine"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "networkx>=3.2",
+    "pydantic>=2.7",
+    "pywin32>=306; sys_platform == 'win32'",
+    "evtx>=0.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+]
+llm = [
+    "openai>=1.30",
+    "anthropic>=0.25",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["sentinelx*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
