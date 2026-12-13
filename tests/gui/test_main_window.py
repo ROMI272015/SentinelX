@@ -28,14 +28,14 @@ def test_main_window_has_sidebar(app, bridge):
     window = MainWindow(bridge)
     assert hasattr(window, 'sidebar')
     assert isinstance(window.sidebar, QListWidget)
-    assert window.sidebar.count() == 5  # Dashboard, Anomalies, Processes, Network, Files
+    assert window.sidebar.count() == 6  # Dashboard, Anomalies, Processes, Network, Files, Settings
 
 
 def test_main_window_has_stacked_widget(app, bridge):
     window = MainWindow(bridge)
     assert hasattr(window, 'stacked_widget')
     assert isinstance(window.stacked_widget, QStackedWidget)
-    assert window.stacked_widget.count() == 5
+    assert window.stacked_widget.count() == 6  # Dashboard + 5 data pages + Settings
 
 
 def test_sidebar_items_labels(app, bridge):

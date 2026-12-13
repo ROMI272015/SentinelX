@@ -1,4 +1,5 @@
 """Anomalies page with table view and persistent explanation panel."""
+import asyncio
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QTableView,
     QComboBox, QPushButton, QSplitter, QToolBar
@@ -86,7 +87,7 @@ class AnomaliesPage(QWidget):
             self.explanation_panel.set_loading(True)
             # Build prompt for AI
             prompt = f"Explain this security anomaly: {anomaly.get('type', '')} in {anomaly.get('process', '')}. Details: {anomaly.get('description', '')}"
-            self.bridge.query_ai(prompt)
+            asyncio.run_coroutine_threadsafe(self.bridge.query_ai(prompt), self.bridge._asyncio_loop)
 
     def _filter_changed(self, text: str):
         # TODO: Implement filtering proxy model
@@ -104,4 +105,4 @@ class AnomaliesPage(QWidget):
         if anomaly:
             self.explanation_panel.set_loading(True)
             prompt = f"Explain this security anomaly: {anomaly.get('type', '')} in {anomaly.get('process', '')}. Details: {anomaly.get('description', '')}"
-            self.bridge.query_ai(prompt)
+            asyncio.run_coroutine_threadsafe(self.bridge.query_ai(prompt), self.bridge._asyncio_loop)

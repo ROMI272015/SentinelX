@@ -27,6 +27,16 @@ class MainWindow(QMainWindow):
         self._setup_sidebar()
         self._load_stylesheet()
 
+    def closeEvent(self, event):
+        """Stop monitoring and cleanup on window close."""
+        import asyncio
+        if self.bridge and self.bridge._asyncio_loop:
+            asyncio.run_coroutine_threadsafe(self.bridge.stop_monitoring(), self.bridge._asyncio_loop)
+        # Give the async loop a moment to process
+        from PySide6.QtTest import QTest
+        QTest.qWait(100)
+        event.accept()
+
     def _load_stylesheet(self):
         qss_path = Path(__file__).parent / "resources" / "styles.qss"
         if qss_path.exists():
