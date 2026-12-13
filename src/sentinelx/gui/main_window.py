@@ -31,10 +31,11 @@ class MainWindow(QMainWindow):
         """Stop monitoring and cleanup on window close."""
         import asyncio
         if self.bridge and self.bridge._asyncio_loop:
-            asyncio.run_coroutine_threadsafe(self.bridge.stop_monitoring(), self.bridge._asyncio_loop)
-        # Give the async loop a moment to process
-        from PySide6.QtTest import QTest
-        QTest.qWait(100)
+            future = asyncio.run_coroutine_threadsafe(self.bridge.stop_monitoring(), self.bridge._asyncio_loop)
+            try:
+                future.result(timeout=2.0)
+            except Exception:
+                pass
         event.accept()
 
     def _load_stylesheet(self):
