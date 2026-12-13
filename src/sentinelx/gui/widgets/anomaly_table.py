@@ -12,9 +12,10 @@ class AnomalyTableModel(QAbstractTableModel):
         "low": QColor("#50fa7b"),
     }
 
-    def __init__(self):
+    def __init__(self, max_rows: int = 100):
         super().__init__()
         self._data = []
+        self._max_rows = max_rows
 
     def rowCount(self, parent=QModelIndex()):
         return len(self._data)
@@ -54,6 +55,9 @@ class AnomalyTableModel(QAbstractTableModel):
     def add_anomaly(self, anomaly: dict):
         self.beginInsertRows(QModelIndex(), 0, 0)
         self._data.insert(0, anomaly)  # Newest first
+        # Enforce max rows cap: remove oldest if over limit
+        if len(self._data) > self._max_rows:
+            self._data.pop()  # Remove the oldest (last element)
         self.endInsertRows()
 
     def clear(self):

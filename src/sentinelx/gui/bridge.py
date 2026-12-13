@@ -37,8 +37,11 @@ class SentinelBridge(QObject):
             self._asyncio_thread.wait()
 
     def __del__(self):
+        # Non-deterministic: best-effort cleanup only; prefer explicit
+        # _stop_asyncio_loop() / task-done() pattern.
         try:
-            self._stop_asyncio_loop()
+            if self._asyncio_loop:
+                self._asyncio_loop.call_soon_threadsafe(self._asyncio_loop.stop)
         except AttributeError:
             pass
 
@@ -71,7 +74,13 @@ class SentinelBridge(QObject):
         async def _get_status():
             return await self.cli.get_status()
         future = asyncio.run_coroutine_threadsafe(_get_status(), self._asyncio_loop)
-        future.add_done_callback(lambda f: self.status_updated.emit(f.result()))
+        future.add_done_callback(lambda f: self._emit_status_updated(f))
+
+    def _emit_status_updated(self, future):
+        try:
+            self.status_updated.emit(future.result())
+        except Exception:
+            pass
 
     def get_status(self):
         # Synchronous fallback for initial load
@@ -82,3 +91,7 @@ class SentinelBridge(QObject):
 
     def record_anomaly(self, anomaly_data: dict):
         self.anomaly_detected.emit(anomaly_data)
+
+    def save_config(self, config: dict):
+        # TODO: Persist config to file; plan deviation — config persistence not yet implemented
+        pass

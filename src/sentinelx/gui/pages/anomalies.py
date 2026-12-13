@@ -87,7 +87,8 @@ class AnomaliesPage(QWidget):
             self.explanation_panel.set_loading(True)
             # Build prompt for AI
             prompt = f"Explain this security anomaly: {anomaly.get('type', '')} in {anomaly.get('process', '')}. Details: {anomaly.get('description', '')}"
-            asyncio.run_coroutine_threadsafe(self.bridge.query_ai(prompt), self.bridge._asyncio_loop)
+            future = asyncio.run_coroutine_threadsafe(self.bridge.query_ai(prompt), self.bridge._asyncio_loop)
+            # Fire-and-forget: explanation will come via explanation_ready signal on GUI thread
 
     def _filter_changed(self, text: str):
         # TODO: Implement filtering proxy model
@@ -106,3 +107,4 @@ class AnomaliesPage(QWidget):
             self.explanation_panel.set_loading(True)
             prompt = f"Explain this security anomaly: {anomaly.get('type', '')} in {anomaly.get('process', '')}. Details: {anomaly.get('description', '')}"
             asyncio.run_coroutine_threadsafe(self.bridge.query_ai(prompt), self.bridge._asyncio_loop)
+            # Fire-and-forget: explanation will come via explanation_ready signal on GUI thread
