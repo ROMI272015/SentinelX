@@ -1,103 +1,106 @@
 # SentinelX: AI-Powered Endpoint Protection
 
-SentinelX is a Python desktop application for endpoint security monitoring, anomaly detection, and AI-assisted threat analysis. It combines a PySide6 graphical interface with asynchronous background monitoring and modular security components.
+SentinelX is a Python desktop application for endpoint security monitoring, behavioral anomaly detection, and AI-assisted threat analysis.
 
-## Overview
+Built with PySide6, asyncio, and NetworkX, the project explores how endpoint telemetry can be represented as security relationships, analyzed for suspicious behavior, and explained through an AI-assisted interface.
 
-SentinelX provides a centralized interface for monitoring endpoint activity and investigating potentially suspicious behavior.
-
-The application combines system event monitoring, security analysis, and AI-powered explanations to help users understand detected anomalies and potential threats.
+> **Project status:** Active development. Telemetry simulation, Sysmon XML parsing, REA graph construction, anomaly detection, and GUI components are implemented. Full live telemetry collection and end-to-end integration are still under development.
 
 ## Key Features
 
-- **Live Monitoring:** Monitor system events and process activity in the background.
-- **Anomaly Detection:** Identify unusual behavior through the anomaly detection engine.
-- **REA Security Engine:** Analyze security-related events using the project's REA engine.
-- **AI Security Assistant:** Generate AI-powered explanations of potential threats using an integrated LLM.
-- **Interactive Desktop GUI:** Navigate between Dashboard, Anomalies, Processes, Network, Files, and Settings pages.
-- **CLI Support:** Interact with SentinelX through the command-line interface.
-- **Asynchronous Processing:** Run background monitoring using asyncio and QThread integration.
+- **Desktop GUI:** Dashboard, Anomalies, Processes, Network, Files, and Settings pages.
+- **Telemetry Sensor:** Asynchronous generation of simulated Windows-style security events.
+- **Sysmon XML Parsing:** Converts supported Sysmon XML events into standardized event data.
+- **REA Security Engine:** Represents process activity and resource interactions using a directed NetworkX graph.
+- **Behavioral Anomaly Detection:** Evaluates REA graphs against registered security invariants.
+- **AI Security Assistant:** Generates human-readable explanations of detected anomalies, with configurable provider support.
+- **CLI:** Provides command-line interaction and status queries.
+- **Asynchronous Architecture:** Uses asyncio and QThread to keep background operations separate from GUI interaction.
 
 ## Architecture
 
-SentinelX follows a modular architecture that separates the graphical interface, background execution, and security analysis components.
+SentinelX is organized into separate presentation, integration, and security-analysis components.
 
 ```mermaid
 flowchart TB
     User([User])
 
-    subgraph GUI["Presentation Layer"]
-        MainWindow["Main Window"]
+    subgraph UI["Presentation Layer"]
+        MainWindow["MainWindow"]
         Pages["GUI Pages"]
         MainWindow --> Pages
     end
 
-    subgraph Bridge["Integration Layer"]
-        SentinelBridge["SentinelBridge"]
+    subgraph Integration["Integration Layer"]
+        Bridge["SentinelBridge"]
         Signals["PySide6 Signals"]
+        Bridge <--> Signals
     end
 
     subgraph Background["Background Execution"]
-        QThread["Worker QThread"]
-        Asyncio["Asyncio Event Loop"]
-        QThread --> Asyncio
+        Thread["QThread"]
+        Loop["Asyncio Event Loop"]
+        Thread --> Loop
     end
 
-    subgraph Core["Core Security Components"]
-        Sensor["Sensor"]
-        REA["REA Engine"]
+    subgraph CLI["CLI and AI"]
+        Command["SentinelCLI"]
+        Assistant["AI Assistant"]
+        Command --> Assistant
+    end
+
+    subgraph Security["Security Analysis Modules"]
+        Sensor["Telemetry Sensor"]
+        Queue["Asyncio Queue"]
+        Parser["Sysmon XML Parser"]
+        REA["REA Graph Builder"]
         Anomaly["Anomaly Engine"]
-        AI["AI Assistant"]
-        CLI["SentinelCLI"]
+        Sensor --> Queue
+        Parser --> REA
+        REA --> Anomaly
     end
 
     User --> MainWindow
-    Pages <--> SentinelBridge
-    SentinelBridge <--> Signals
-    SentinelBridge --> QThread
-    Asyncio <--> CLI
-    CLI --> Sensor
-    Sensor --> REA
-    REA --> Anomaly
-    Anomaly --> AI
-    Signals --> Pages
+    Pages <--> Bridge
+    Bridge --> Thread
+    Loop <--> Command
+    Anomaly --> Assistant
 ```
+
+**Architecture note:** The diagram shows the project's components and their intended relationships. The sensor, REA engine, and anomaly engine are implemented as separate modules; their complete automatic integration into the GUI monitoring workflow remains future work.
 
 ### Core Components
 
 | Component | Responsibility |
 |---|---|
-| `SentinelBridge` | Connects the GUI with background asynchronous operations and manages communication between threads. |
-| `MainWindow` | Provides the main application window, navigation, and page management. |
-| `SentinelCLI` | Provides command-line interaction and monitoring controls. |
-| `sensor.py` | Handles system monitoring and event collection. |
-| `rea_engine.py` | Implements the REA security analysis functionality. |
-| `anomaly_engine.py` | Handles behavioral anomaly detection. |
-| `ai_assistant.py` | Integrates LLM functionality for AI-assisted threat explanations. |
-| GUI Pages | Provide Dashboard, Anomalies, Processes, Network, Files, and Settings interfaces. |
+| `SentinelBridge` | Connects the GUI with asynchronous operations and manages communication signals. |
+| `MainWindow` | Main Qt window, navigation, and page management. |
+| `SentinelCLI` | Command-line interaction and status management. |
+| `sensor.py` | Generates simulated telemetry events and parses Sysmon XML. |
+| `rea_engine.py` | Builds and manages Resource-Event-Agent graphs. |
+| `anomaly_engine.py` | Evaluates graph data against behavioral security invariants. |
+| `ai_assistant.py` | Generates human-readable threat explanations. |
 
-### Threading and Asynchronous Processing
+### Threading Model
 
-SentinelX uses a combination of PySide6 and asyncio to keep background monitoring separate from the graphical interface.
-
-- **GUI Thread:** Runs the Qt event loop and manages widgets and user interaction.
-- **Worker Thread:** Uses QThread to host the background asyncio event loop.
-- **Communication:** PySide6 signals communicate status updates and detected anomalies between background processing and the GUI.
-- **Shutdown Management:** The bridge manages asynchronous loop shutdown and worker-thread cleanup.
-
-This approach allows background monitoring to operate without blocking normal GUI interaction.
+- **GUI Thread:** Runs the Qt event loop and manages widgets.
+- **Worker Thread:** Uses QThread to host the asynchronous event loop.
+- **Communication:** PySide6 signals transfer status and event updates between components.
+- **Shutdown Management:** The bridge includes explicit shutdown handling for its background thread and event loop.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python 3.11+ | Main programming language |
-| PySide6 | Desktop graphical interface |
-| asyncio | Asynchronous background processing |
-| QThread | Background thread execution |
-| Pydantic | Data validation and configuration |
-| NetworkX | Graph-based analysis |
-| OpenAI / Anthropic | Optional LLM integrations |
+| PySide6 | Desktop GUI |
+| asyncio | Asynchronous operations |
+| QThread | Background execution |
+| NetworkX | REA graph representation |
+| Pydantic | Data validation |
+| EVTX | Windows event log parsing dependency |
+| pywin32 | Windows-specific integration dependency |
+| OpenAI / Anthropic | Optional AI integrations |
 | pytest | Automated testing |
 
 ## Installation
@@ -137,13 +140,17 @@ source .venv/bin/activate
 
 ### 3. Install dependencies
 
-Install the project with its GUI dependencies:
+For the desktop GUI:
 
 ```bash
-pip install -e ".[gui]"
+python -m pip install -e ".[gui]"
 ```
 
-If you also want the optional AI integrations, install the relevant optional dependencies configured by the project.
+For GUI, AI integrations, and development/testing dependencies:
+
+```bash
+python -m pip install -e ".[gui,llm,dev]"
+```
 
 ## Usage
 
@@ -161,7 +168,7 @@ sentinelx
 
 ## Testing
 
-Run the test suite from the project root:
+Run the test suite:
 
 ```bash
 python -m pytest tests/ -v
@@ -192,26 +199,20 @@ SentinelX/
 ├── pyproject.toml
 ├── sentinelx-gui
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
-## Development Notes
+## Development Roadmap
 
-One important engineering area in SentinelX is the lifecycle management of the background asyncio event loop and its associated QThread.
-
-The GUI bridge includes shutdown handling designed to prevent duplicate cleanup operations and ensure the background thread is stopped when the application closes.
-
-## Future Improvements
-
-Potential areas for future development include:
-
-- More advanced behavioral detection rules.
-- Expanded endpoint event monitoring.
-- Improved threat investigation and reporting.
-- Additional AI-assisted security analysis.
-- More comprehensive GUI and integration testing.
-- Application packaging and distribution.
+- Integrate live Windows ETW/Sysmon telemetry collection.
+- Connect the sensor, REA engine, and anomaly engine into a complete monitoring pipeline.
+- Connect the analysis pipeline to the GUI.
+- Expand behavioral detection rules.
+- Improve threat investigation and reporting.
+- Expand automated integration testing.
+- Package the application for easier distribution.
 
 ## License
 
-See the [LICENSE](LICENSE) file for licensing information.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
