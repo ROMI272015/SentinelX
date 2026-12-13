@@ -167,7 +167,9 @@ def test_window_close_stops_monitoring(app, mock_cli):
 
         # Close window
         window.close()
-        QTest.qWait(50)
+
+        # Wait deterministically for closeEvent to schedule stop_monitoring on asyncio thread
+        _wait_until(lambda: mock_cli.stop_monitoring.call_count >= 1, timeout_ms=3000)
 
         # Verify monitoring stopped
         mock_cli.stop_monitoring.assert_called()
