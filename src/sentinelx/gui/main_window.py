@@ -1,4 +1,5 @@
 """Main window with sidebar navigation for SentinelX GUI."""
+from pathlib import Path
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QListWidget, QStackedWidget, QLabel, QStatusBar
@@ -6,6 +7,12 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 
 from sentinelx.gui.bridge import SentinelBridge
+from sentinelx.gui.pages.dashboard import DashboardPage
+from sentinelx.gui.pages.anomalies import AnomaliesPage
+from sentinelx.gui.pages.processes import ProcessesPage
+from sentinelx.gui.pages.network import NetworkPage
+from sentinelx.gui.pages.files import FilesPage
+from sentinelx.gui.pages.settings_page import SettingsPage
 
 
 class MainWindow(QMainWindow):
@@ -18,6 +25,12 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1000, 700)
         self._setup_ui()
         self._setup_sidebar()
+        self._load_stylesheet()
+
+    def _load_stylesheet(self):
+        qss_path = Path(__file__).parent / "resources" / "styles.qss"
+        if qss_path.exists():
+            self.setStyleSheet(qss_path.read_text())
 
     def _setup_ui(self):
         # Central widget with horizontal layout
@@ -44,16 +57,19 @@ class MainWindow(QMainWindow):
         self.status_bar.showMessage("Ready")
 
     def _setup_sidebar(self):
-        pages = ["Dashboard", "Anomalies", "Processes", "Network", "Files"]
+        page_factories = [
+            ("Dashboard", lambda: DashboardPage(self.bridge)),
+            ("Anomalies", lambda: AnomaliesPage(self.bridge)),
+            ("Processes", lambda: ProcessesPage(self.bridge)),
+            ("Network", lambda: NetworkPage(self.bridge)),
+            ("Files", lambda: FilesPage(self.bridge)),
+            ("Settings", lambda: SettingsPage(self.bridge)),
+        ]
 
-        for i, name in enumerate(pages):
+        for name, factory in page_factories:
             self.sidebar.addItem(name)
-            # Add placeholder widget for each page
-            placeholder = QWidget()
-            placeholder_layout = QVBoxLayout(placeholder)
-            placeholder_layout.addWidget(QLabel(f"{name} Page - Coming Soon"))
-            placeholder_layout.setAlignment(Qt.AlignCenter)
-            self.stacked_widget.addWidget(placeholder)
+            page_widget = factory()
+            self.stacked_widget.addWidget(page_widget)
 
         # Connect sidebar selection to stacked widget
         self.sidebar.currentRowChanged.connect(self.stacked_widget.setCurrentIndex)

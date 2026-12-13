@@ -1,0 +1,130 @@
+/* SentinelX Dark Theme Stylesheet */
+QMainWindow, QWidget {
+    background-color: #1e1e2e;
+    color: #cdd6f4;
+    font-family: "Segoe UI", "SF Pro Display", -apple-system, sans-serif;
+    font-size: 13px;
+}
+
+QListWidget#Sidebar {
+    background-color: #181825;
+    border: none;
+    border-right: 1px solid #313244;
+    padding-top: 10px;
+}
+
+QListWidget#Sidebar::item {
+    color: #a6adc8;
+    padding: 12px 16px;
+    margin: 4px 8px;
+    border-radius: 6px;
+}
+
+QListWidget#Sidebar::item:selected {
+    background-color: #313244;
+    color: #cba6f7;
+    font-weight: bold;
+}
+
+QListWidget#Sidebar::item:hover {
+    background-color: #2a2b3c;
+    color: #f5c2e7;
+}
+
+QStackedWidget {
+    background-color: #1e1e2e;
+}
+
+QLabel {
+    color: #cdd6f4;
+}
+
+QLabel#TitleLabel {
+    font-size: 22px;
+    font-weight: bold;
+    color: #cba6f7;
+}
+
+QLabel#HeaderTitle {
+    font-size: 18px;
+    font-weight: bold;
+    color: #89b4fa;
+}
+
+QFrame#Card {
+    background-color: #282a36;
+    border-radius: 10px;
+    border: 1px solid #313244;
+    padding: 15px;
+}
+
+QPushButton {
+    background-color: #313244;
+    color: #cdd6f4;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #45475a;
+    color: #f5c2e7;
+}
+
+QPushButton:pressed {
+    background-color: #585b70;
+}
+
+QPushButton#PrimaryButton {
+    background-color: #89b4fa;
+    color: #1e1e2e;
+}
+
+QPushButton#PrimaryButton:hover {
+    background-color: #b4befe;
+}
+
+QLineEdit, QComboBox, QSpinBox, QTextEdit {
+    background-color: #181825;
+    color: #cdd6f4;
+    border: 1px solid #313244;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus {
+    border: 1px solid #cba6f7;
+}
+
+QTableView, QTableWidget {
+    background-color: #181825;
+    color: #cdd6f4;
+    gridline-color: #313244;
+    border: 1px solid #313244;
+    border-radius: 8px;
+    selection-background-color: #313244;
+    selection-color: #cba6f7;
+}
+
+QHeaderView::section {
+    background-color: #282a36;
+    color: #89b4fa;
+    padding: 8px;
+    border: none;
+    border-bottom: 1px solid #313244;
+    font-weight: bold;
+}
+
+QProgressBar {
+    background-color: #181825;
+    border: 1px solid #313244;
+    border-radius: 4px;
+    text-align: center;
+    color: #cdd6f4;
+}
+
+QProgressBar::chunk {
+    background-color: #a6e3a1;
+    border-radius: 4px;
+}
