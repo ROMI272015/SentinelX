@@ -15,9 +15,10 @@ class SentinelBridge(QObject):
         self.cli = SentinelCLI()
         self._asyncio_thread = None
         self._asyncio_loop = None
+        self._stopped = False  # Track whether _stop_asyncio_loop() was called
         self._status_timer = QTimer()
-        self._status_timer.timeout.connect(self._poll_status)
         self._status_timer.setInterval(2000)
+        self._status_timer.timeout.connect(self._poll_status)
         # QTimer is GUI-thread-affine: start/stop it from a queued slot on this
         # (GUI) thread rather than from the asyncio worker thread.
         self.monitoring_state_changed.connect(self._on_monitoring_state_changed)
@@ -30,6 +31,9 @@ class SentinelBridge(QObject):
         self._asyncio_thread.start()
 
     def _stop_asyncio_loop(self):
+        if self._stopped:
+            return
+        self._stopped = True
         if self._asyncio_loop:
             self._asyncio_loop.call_soon_threadsafe(self._asyncio_loop.stop)
         if self._asyncio_thread:
@@ -40,9 +44,15 @@ class SentinelBridge(QObject):
         # Non-deterministic: best-effort cleanup only; prefer explicit
         # _stop_asyncio_loop() / task-done() pattern.
         try:
-            if self._asyncio_loop:
+            if self._asyncio_loop and not self._asyncio_loop.is_closed():
                 self._asyncio_loop.call_soon_threadsafe(self._asyncio_loop.stop)
-        except AttributeError:
+            if self._asyncio_thread and not self._stopped:
+                self._asyncio_thread.quit()
+                try:
+                    self._asyncio_thread.wait()
+                except Exception:
+                    pass
+        except (AttributeError, RuntimeError):
             pass
 
     async def start_monitoring(self):
